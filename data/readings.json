@@ -13430,5 +13430,21 @@
     "humidity": 43.8,
     "online": true,
     "device": "upstairs"
+  },
+  {
+    "ts": "2026-11-29T11:20:04Z",
+    "co2": 601,
+    "temp_f": 70.16,
+    "humidity": 47.3,
+    "online": true,
+    "device": "basement"
+  },
+  {
+    "ts": "2026-11-29T11:20:05Z",
+    "co2": 613,
+    "temp_f": 69.44,
+    "humidity": 44.2,
+    "online": true,
+    "device": "upstairs"
   }
 ]
