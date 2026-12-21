@@ -1,0 +1,41 @@
+# govee_air_quality — secret scanning.
+# Real keys belong in .env (gitignored); .env.example must use placeholders only.
+# Run: gitleaks detect --source . --config .gitleaks.toml --verbose
+
+title = "govee_air_quality gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder patterns for examples and CI"
+regexes = [
+  '''(?i)GOVEE_API_KEY=your[-_]?govee[-_]?api[-_]?key''',
+  '''(?i)GOVEE_API_KEY=<[^>]+>''',
+  '''(?i)GOVEE_API_KEY=\$\{[^}]+\}''',
+  '''(?i)REPLACE_ME''',
+  '''00000000-0000-0000-0000-000000000000''',
+]
+paths = [
+  '''(?i)\.gitleaks\.toml$''',
+  '''(?i)\.gitleaksignore$''',
+  '''(?i)^\.env$''',
+]
+
+[[rules]]
+id = "govee-env-example-must-be-placeholder"
+description = ".env.example must not contain a real-looking Govee API key UUID"
+regex = '''(?i)GOVEE_API_KEY=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'''
+path = '''(?i)\.env\.example$'''
+
+[[rules]]
+id = "govee-env-tracked"
+description = "GOVEE_API_KEY committed outside gitignored .env"
+regex = '''(?i)GOVEE_API_KEY\s*=\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'''
+
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = [
+  '''(?i)your[-_]?govee''',
+  '''00000000-0000-0000-0000-000000000000''',
+]

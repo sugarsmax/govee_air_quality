@@ -1,0 +1,6 @@
+# One fingerprint per line — confirmed false positives only.
+# gitleaks detect --verbose prints Fingerprint for each finding.
+
+# Initial commit .env.example: sample UUID (not a live Govee key).
+4b5b87a6b066041b8e6b95f28c14d211b2a354fa:.env.example:govee-env-example-must-be-placeholder:3
+4b5b87a6b066041b8e6b95f28c14d211b2a354fa:.env.example:govee-env-tracked:3
