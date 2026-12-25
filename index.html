@@ -288,13 +288,20 @@
     return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   }
 
-  function makeChart(id, labels, datasets, timestamps) {
+  function makeChart(id, labels, datasets, timestamps, yScale = {}) {
     const ctx = document.getElementById(id).getContext("2d");
     return new Chart(ctx, {
       type: "line",
       data: { labels, datasets },
       options: {
         ...CHART_DEFAULTS,
+        scales: {
+          ...CHART_DEFAULTS.scales,
+          y: {
+            ...CHART_DEFAULTS.scales.y,
+            ...yScale,
+          },
+        },
         plugins: {
           ...CHART_DEFAULTS.plugins,
           dayBand: { timestamps },
@@ -349,11 +356,14 @@
     });
     const deviceKeys = Object.keys(byDevice).sort();
 
-    // Build per-device dataset aligned to allTs (null where no reading exists)
+    // Treat null/undefined/0 as missing (devices report 0 when shut off)
+    const cleanVal = v => (v == null || v === 0) ? null : v;
+
+    // Build per-device dataset aligned to allTs (null where no reading exists or device is off)
     function deviceDatasets(field, colorPair) {
       return deviceKeys.map((key, i) => ({
         label: key,
-        data: allTs.map(ts => byDevice[key][ts]?.[field] ?? null),
+        data: allTs.map(ts => cleanVal(byDevice[key][ts]?.[field])),
         borderColor: colorPair[i % colorPair.length],
         backgroundColor: colorPair[i % colorPair.length] + "22",
         borderWidth: 2,
@@ -371,11 +381,15 @@
     });
     const primary = latestByDevice[deviceKeys[0]];
 
+    const co2Val  = cleanVal(primary.co2);
+    const tempVal = cleanVal(primary.temp_f);
+    const humVal  = cleanVal(primary.humidity);
+
     const co2El = document.getElementById("val-co2");
-    co2El.textContent = primary.co2 ?? "—";
-    co2El.className = "value " + co2Class(primary.co2);
-    document.getElementById("val-temp").textContent = primary.temp_f != null ? primary.temp_f.toFixed(1) : "—";
-    document.getElementById("val-hum").textContent  = primary.humidity != null ? primary.humidity.toFixed(1) : "—";
+    co2El.textContent = co2Val ?? "—";
+    co2El.className = "value" + (co2Val != null ? " " + co2Class(co2Val) : "");
+    document.getElementById("val-temp").textContent = tempVal != null ? tempVal.toFixed(1) : "—";
+    document.getElementById("val-hum").textContent  = humVal != null ? humVal.toFixed(1) : "—";
     document.getElementById("ts-co2").textContent   = `Last update: ${fmtTs(primary.ts)} · ${deviceKeys[0]}`;
 
     const count = readings.length;
@@ -385,9 +399,9 @@
     document.getElementById("subtitle").textContent =
       `${count} reading${count !== 1 ? "s" : ""} · ${deviceKeys.length} device${deviceKeys.length !== 1 ? "s" : ""} · updated every 3 hours`;
 
-    makeChart("chart-co2",  labels, deviceDatasets("co2",      CHART_COLORS.co2),  allTs);
-    makeChart("chart-temp", labels, deviceDatasets("temp_f",   CHART_COLORS.temp), allTs);
-    makeChart("chart-hum",  labels, deviceDatasets("humidity", CHART_COLORS.hum),  allTs);
+    makeChart("chart-co2",  labels, deviceDatasets("co2",      CHART_COLORS.co2),  allTs, { suggestedMin: 400, suggestedMax: 1200 });
+    makeChart("chart-temp", labels, deviceDatasets("temp_f",   CHART_COLORS.temp), allTs, { suggestedMin: 55,  suggestedMax: 80 });
+    makeChart("chart-hum",  labels, deviceDatasets("humidity", CHART_COLORS.hum),  allTs, { suggestedMin: 20,  suggestedMax: 70 });
 
     document.getElementById("status").textContent =
       `Data: data/readings.json · ${count} total readings · charts show ${timeRange}`;
